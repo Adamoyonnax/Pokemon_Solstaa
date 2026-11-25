@@ -99,14 +99,14 @@ def charger_commandes_spawn(bot):
             k=1
         )[0]
 
-        # Chance d'obtenir un shiny : 1 / 4096
+        # Chance d'obtenir un shiny : 1 / 1000
         shiny = (
-            random.randint(1, 4096) == 1
+            random.randint(1, 1000) == 1
         )
 
-        # Chance d'avoir le talent caché : 1 / 100
+        # Chance d'avoir le talent caché : 1 / 50
         talent_cache = (
-            random.randint(1, 100) == 1
+            random.randint(1, 50) == 1
         )
 
         # Récupère les informations du Pokémon
