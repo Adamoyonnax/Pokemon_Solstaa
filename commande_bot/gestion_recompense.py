@@ -7,6 +7,7 @@ from database.recompense import effectuer_fouille, effectuer_rencontre_dresseur
 # Charge la commande de fouille
 def charger_commandes_recompense(bot):
 
+    
     @bot.tree.command(
         name="fouille",
         description="Fouiller les environs pour trouver une récompense"
@@ -44,16 +45,23 @@ def charger_commandes_recompense(bot):
 
         # Prépare le résultat de la fouille
         if recompense["type"] == "pokeball":
-            titre = "🔴 5 Pokéballs trouvées !"
+            titre = "🔴 5 Poké Balls trouvées !"
             description = (
-                "Tu as découvert **5 Pokéballs** !\n"
+                "Tu as découvert **5 Poké Balls** !\n"
                 "Elles ont été ajoutées à ton inventaire."
             )
 
         elif recompense["type"] == "superball":
-            titre = "🔵 3 Superballs trouvées !"
+            titre = "🔵 3 Super Balls trouvées !"
             description = (
-                "Tu as découvert **3 Superballs** !\n"
+                "Tu as découvert **3 Super Balls** !\n"
+                "Elles ont été ajoutées à ton inventaire."
+            )
+
+        elif recompense["type"] == "hyperball":
+            titre = "🟡 3 Hyper Balls trouvées !"
+            description = (
+                "Tu as découvert **3 Hyper Balls** !\n"
                 "Elles ont été ajoutées à ton inventaire."
             )
 
@@ -64,13 +72,20 @@ def charger_commandes_recompense(bot):
                 "L'argent a été ajouté à ton compte."
             )
 
-        else:
+        elif recompense["type"] == "objet":
             rang = recompense["rang"]
 
             titre = f"🎁 Objet de rang {rang} découvert !"
             description = (
                 f"Tu as trouvé un objet de **rang {rang}** !\n\n"
                 "Un MJ devra choisir et te remettre cet objet."
+            )
+
+        elif recompense["type"] == "restes":
+            titre = "🦴 Des Restes découverts !"
+            description = (
+                "Tu as découvert **des Restes** !\n\n"
+                "Un MJ devra te remettre cette récompense."
             )
 
         # Crée l'affichage du résultat
@@ -80,6 +95,18 @@ def charger_commandes_recompense(bot):
             color=discord.Color.gold()
         )
 
+        embed.add_field(
+            name="📦 Récompense",
+            value=titre,
+            inline=False
+        )
+
+        embed.add_field(
+            name="📜 Informations",
+            value="[Consulter les informations sur les fouilles](https://discord.com/channels/1436381394363351072/1573803452805546016)",
+            inline=False
+        )
+
         embed.set_footer(
             text="Prochaine fouille disponible dans 12 heures."
         )
@@ -87,6 +114,7 @@ def charger_commandes_recompense(bot):
         await interaction.response.send_message(
             embed=embed
         )
+
 
     @bot.tree.command(
         name="rencontre-dresseur",

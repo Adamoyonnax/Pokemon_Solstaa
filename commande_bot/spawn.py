@@ -99,9 +99,9 @@ def charger_commandes_spawn(bot):
             k=1
         )[0]
 
-        # Chance d'obtenir un shiny : 1 / 1000
+        # Chance d'obtenir un shiny : 3 / 1000
         shiny = (
-            random.randint(1, 1000) == 1
+            random.randint(1, 1000) <= 3
         )
 
         # Chance d'avoir le talent caché : 1 / 50

@@ -8,12 +8,13 @@ from database.db import get_connection
 # Effectue une fouille et attribue la récompense
 def effectuer_fouille(player_id):
     recompenses = [
-        {"type": "pokeball", "quantite": 5, "poids": 40},
+        {"type": "pokeball", "quantite": 5, "poids": 30},
         {"type": "superball", "quantite": 3, "poids": 20},
-        {"type": "objet", "rang": "D", "poids": 15},
-        {"type": "argent", "quantite": 1500, "poids": 10},
+        {"type": "argent", "quantite": 1500, "poids": 20},
+        {"type": "hyperball", "quantite": 3, "poids": 10},
         {"type": "objet", "rang": "C", "poids": 10},
-        {"type": "objet", "rang": "B", "poids": 5}
+        {"type": "objet", "rang": "B", "poids": 5},
+        {"type": "restes", "poids": 5}
     ]
 
     delai = 12 * 60 * 60
@@ -23,7 +24,6 @@ def effectuer_fouille(player_id):
     cursor = conn.cursor()
 
     try:
-        # Crée la table des délais de fouille
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS fouilles (
                 player_id INTEGER PRIMARY KEY,
@@ -31,7 +31,6 @@ def effectuer_fouille(player_id):
             )
         """)
 
-        # Empêche deux fouilles simultanées
         cursor.execute("BEGIN IMMEDIATE")
 
         # Vérifie que le joueur possède un profil
@@ -45,7 +44,7 @@ def effectuer_fouille(player_id):
             conn.rollback()
             return {"status": "no_player"}
 
-        # Vérifie le délai de recharge
+        # Vérifie le cooldown
         cursor.execute("""
             SELECT derniere_fouille
             FROM fouilles
@@ -73,7 +72,7 @@ def effectuer_fouille(player_id):
             k=1
         )[0]
 
-        # Ajoute les Pokéballs
+        # Ajoute les Poké Balls
         if recompense["type"] == "pokeball":
             cursor.execute("""
                 INSERT OR IGNORE INTO inventories (player_id)
@@ -86,7 +85,7 @@ def effectuer_fouille(player_id):
                 WHERE player_id = ?
             """, (recompense["quantite"], player_id))
 
-        # Ajoute les Superballs
+        # Ajoute les Super Balls
         elif recompense["type"] == "superball":
             cursor.execute("""
                 INSERT OR IGNORE INTO inventories (player_id)
@@ -99,6 +98,19 @@ def effectuer_fouille(player_id):
                 WHERE player_id = ?
             """, (recompense["quantite"], player_id))
 
+        # Ajoute les Hyper Balls
+        elif recompense["type"] == "hyperball":
+            cursor.execute("""
+                INSERT OR IGNORE INTO inventories (player_id)
+                VALUES (?)
+            """, (player_id,))
+
+            cursor.execute("""
+                UPDATE inventories
+                SET hyperball = hyperball + ?
+                WHERE player_id = ?
+            """, (recompense["quantite"], player_id))
+
         # Ajoute l'argent
         elif recompense["type"] == "argent":
             cursor.execute("""
@@ -107,7 +119,7 @@ def effectuer_fouille(player_id):
                 WHERE discord_id = ?
             """, (recompense["quantite"], player_id))
 
-        # Enregistre la date de la dernière fouille
+        # Enregistre la dernière fouille
         cursor.execute("""
             INSERT OR REPLACE INTO fouilles
             (player_id, derniere_fouille)
